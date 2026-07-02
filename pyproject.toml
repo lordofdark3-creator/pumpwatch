@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pumpwatch"
+version = "0.1.0"
+description = "Crypto pump-and-dump detector and fading signal generator"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+dependencies = [
+    "requests>=2.31",
+    "numpy>=1.26",
+    "rich>=13.7",
+    "pyyaml>=6.0",
+    "click>=8.1",
+]
+
+[project.optional-dependencies]
+calibrate = ["scikit-learn>=1.4"]
+all = ["scikit-learn>=1.4"]
+
+[project.scripts]
+pumpwatch = "pumpwatch.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["pumpwatch*"]

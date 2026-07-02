@@ -1,0 +1,76 @@
+# ─── Prefilter ────────────────────────────────────────────────────────────────
+prefilter:
+  min_quote_volume: 2_000_000   # USD 24h quote volume floor
+  min_change_pct: 5.0           # minimum 24h % gain to enter candidate list
+  top_n: 25                     # number of candidates to analyse per scan
+
+# ─── Rate limiting ────────────────────────────────────────────────────────────
+rate_limit:
+  per_symbol_sleep_ms: 150      # sleep between per-symbol API calls
+  backoff_seconds: 10           # wait after HTTP 429
+
+# ─── Kline windows ────────────────────────────────────────────────────────────
+klines:
+  fast_interval: "5m"
+  slow_interval: "15m"
+  limit: 60                     # candles fetched per interval
+
+# ─── Indicator parameters ─────────────────────────────────────────────────────
+indicators:
+  rsi_period: 14
+  ema_period: 20
+  volume_zscore_lookback: 48    # baseline candles for z-score
+  taker_buy_lookback: 6         # candles to average taker-buy ratio
+  wick_lookback: 3              # candles to average upper-wick ratio
+  volume_fade_window: 3         # last N vs prev N for fade detection
+  oi_period: "5m"               # open-interest history granularity
+
+# ─── Pump scoring ─────────────────────────────────────────────────────────────
+pump_score:
+  vel_5m_weight: 15
+  vel_15m_weight: 20
+  vel_1h_weight: 25
+  vel_4h_weight: 20
+  vol_zscore_weight: 20
+  vel_5m_scale: 2.0             # % that maps to max contribution
+  vel_15m_scale: 5.0
+  vel_1h_scale: 10.0
+  vel_4h_scale: 20.0
+  vol_zscore_scale: 4.0
+
+# ─── Dump probability ────────────────────────────────────────────────────────
+dump_probability:
+  # logistic weights — replaced by calibrate subcommand
+  w_rsi_5m: 0.04
+  w_rsi_15m: 0.03
+  w_extension: 0.05
+  w_wick_ratio: 0.10
+  w_volume_fade: 0.08
+  w_taker_buy_weak: 0.09       # weight when buy ratio < 0.45
+  w_funding: 0.06
+  w_pump_magnitude: 0.03
+  w_oi_spike: 0.05
+  w_book_imbalance: 0.04
+  bias: -4.5                   # logistic intercept (pre-calibration)
+
+  # early-phase penalty — multiplied into dump_prob when pump still running
+  early_penalty: 0.6
+  # phase thresholds
+  climax_rsi_threshold: 75
+  climax_extension_threshold: 8.0
+  reversing_retrace_pct: 3.0   # % off pump high to call REVERSING
+
+# ─── Alerts ───────────────────────────────────────────────────────────────────
+alerts:
+  dump_prob_threshold: 70       # alert when dump_probability >= this
+  dedup_hours: 1                # suppress repeat alerts for same symbol
+
+# ─── Storage ──────────────────────────────────────────────────────────────────
+storage:
+  db_path: "signals.db"
+
+# ─── Backtest ─────────────────────────────────────────────────────────────────
+backtest:
+  forward_windows_h: [1, 4, 12]
+  retrace_target_pct: 50        # "did it retrace ≥50% of the pump leg?"
+  bucket_width: 10              # dump_prob bucket width for precision report
